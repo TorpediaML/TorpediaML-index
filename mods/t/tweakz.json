@@ -1,0 +1,16 @@
+{
+  "spec_version": 1,
+  "id": "tweakz",
+  "name": "Torpedia Tweakz",
+  "description": "Crew control and hauling tweaks for cave diving: drive a drafted sailor with the move keys, box select crew and right-click to move them, keep harvest yield in the packs and gather stow orders in fewer trips.",
+  "repo": "https://github.com/NitroEvil/Torpedia-Tweakz",
+  "repo_id": 1503591045,
+  "versions": [
+    {
+      "version": "0.3.2",
+      "url": "https://github.com/NitroEvil/Torpedia-Tweakz/releases/download/0.3.2/tweakz-0.3.2.zip",
+      "sha256": "195996f80a9359d704a614ac3752d2d999d0ae80cb9c19ce8f4a4ce3da870032",
+      "size": 28088
+    }
+  ]
+}

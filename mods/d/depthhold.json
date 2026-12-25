@@ -1,0 +1,16 @@
+{
+  "spec_version": 1,
+  "id": "depthhold",
+  "name": "Torpedia Depth Hold",
+  "description": "A powered unit that works the ballast tanks to keep the vessel at a depth set on a dial.",
+  "repo": "https://github.com/NitroEvil/Torpedia-DepthHold",
+  "repo_id": 1508710431,
+  "versions": [
+    {
+      "version": "0.1.1",
+      "url": "https://github.com/NitroEvil/Torpedia-DepthHold/releases/download/0.1.1/depthhold-0.1.1.zip",
+      "sha256": "aa01f5da31464472c5b1504130a58558492f0d8fe753bc9c699bc78fcef1be10",
+      "size": 68912
+    }
+  ]
+}

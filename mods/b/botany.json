@@ -1,0 +1,16 @@
+{
+  "spec_version": 1,
+  "id": "botany",
+  "name": "Torpedia Botany",
+  "description": "Planters that grow potatoes and oranges, and vitamins that stack to 10.",
+  "repo": "https://github.com/NitroEvil/Torpedia-Botany",
+  "repo_id": 1499951464,
+  "versions": [
+    {
+      "version": "0.3.1",
+      "url": "https://github.com/NitroEvil/Torpedia-Botany/releases/download/0.3.1/botany-0.3.1.zip",
+      "sha256": "e6f2c7fca75a39f9beef52b0e3e28ca752e37a499bc2313e416d7738e00337a1",
+      "size": 54733
+    }
+  ]
+}

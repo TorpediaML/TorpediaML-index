@@ -1,0 +1,16 @@
+{
+  "spec_version": 1,
+  "id": "fisheries",
+  "name": "Torpedia Fisheries",
+  "description": "A baited fish trap that hangs under the hull and lures in fish for the crew to collect.",
+  "repo": "https://github.com/NitroEvil/Torpedia-Fisheries",
+  "repo_id": 1500599379,
+  "versions": [
+    {
+      "version": "0.2.0",
+      "url": "https://github.com/NitroEvil/Torpedia-Fisheries/releases/download/0.2.0/fisheries-0.2.0.zip",
+      "sha256": "913218f1c3f48a74ca2cd527fbff8e8606d0fa12b11854af8d73029a9a50669f",
+      "size": 130786
+    }
+  ]
+}
