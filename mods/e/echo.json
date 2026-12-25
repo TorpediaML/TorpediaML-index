@@ -3,12 +3,15 @@
   "id": "echo",
   "name": "Torpedia Echo",
   "description": "An echo tube on top of the hull that fires echo torpedoes into caves to map them without a diver.",
-  "repo": "https://github.com/NitroEvil/Torpedia-Echo",
-  "repo_id": 1511231428,
+  "repository": "https://github.com/NitroEvil/Torpedia-Echo",
+  "repository_id": 1511231428,
+  "links": {
+    "bug_tracker": "https://github.com/NitroEvil/Torpedia-Echo/issues"
+  },
   "versions": [
     {
       "version": "0.1.1-preview.1",
-      "url": "https://github.com/NitroEvil/Torpedia-Echo/releases/download/0.1.1-preview.1/echo-0.1.1-preview.1.zip",
+      "download_url": "https://github.com/NitroEvil/Torpedia-Echo/releases/download/0.1.1-preview.1/echo-0.1.1-preview.1.zip",
       "sha256": "d726df531e2b95067b8f69cf1a7bed2cbcfa79df3125e4a9e356f9415ceaa649",
       "size": 106288
     }

@@ -14,9 +14,9 @@ internal sealed record Change(IReadOnlyList<string> Errors, IReadOnlyList<string
         List<string> errors = [];
         List<string> holds = [];
         List<Listed> download = [];
-        if (before is not null && before.RepoId != after.RepoId)
+        if (before is not null && before.RepositoryId != after.RepositoryId)
         {
-            holds.Add($"The mod moves from {before.Repo} to another repository, {after.Repo}.");
+            holds.Add($"The mod moves from {before.Repository} to another repository, {after.Repository}.");
         }
         foreach (Listed old in before?.Versions ?? [])
         {
@@ -25,7 +25,7 @@ internal sealed record Change(IReadOnlyList<string> Errors, IReadOnlyList<string
                 holds.Add($"Version {old.Version} is removed.");
                 continue;
             }
-            // The url may change with the repository, as the hash still names the same file.
+            // The download_url may change with the repository, as the hash still names the same file.
             if (now.Sha256 != old.Sha256 || now.Size != old.Size)
             {
                 errors.Add($"Version {old.Version} is already listed with another file. Release a new version instead.");
@@ -37,7 +37,7 @@ internal sealed record Change(IReadOnlyList<string> Errors, IReadOnlyList<string
         }
         foreach (Listed listed in after.Versions)
         {
-            if (before?.Versions.Any(old => (old.Version, old.Url, old.Sha256, old.Size) == (listed.Version, listed.Url, listed.Sha256, listed.Size)) != true)
+            if (before?.Versions.Any(old => (old.Version, old.DownloadUrl, old.Sha256, old.Size) == (listed.Version, listed.DownloadUrl, listed.Sha256, listed.Size)) != true)
             {
                 download.Add(listed);
             }

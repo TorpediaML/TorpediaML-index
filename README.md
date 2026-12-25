@@ -33,12 +33,16 @@ The hash means that players get exactly the file that was listed. It does not me
      "id": "botany",
      "name": "Torpedia Botany",
      "description": "Planters that grow potatoes.",
-     "repo": "https://github.com/<owner>/<repo>",
-     "repo_id": 123456789,
+     "repository": "https://github.com/<owner>/<repo>",
+     "repository_id": 123456789,
+     "links": {
+       "forum": "https://example.com/botany",
+       "bug_tracker": "https://github.com/<owner>/<repo>/issues"
+     },
      "versions": [
        {
          "version": "0.4.0",
-         "url": "https://github.com/<owner>/<repo>/releases/download/0.4.0/botany-0.4.0.zip",
+         "download_url": "https://github.com/<owner>/<repo>/releases/download/0.4.0/botany-0.4.0.zip",
          "sha256": "e6f2c7fca75a39f9beef52b0e3e28ca752e37a499bc2313e416d7738e00337a1",
          "size": 54733
        }
@@ -59,8 +63,14 @@ PowerShell gives the hash, in lowercase, and the size of the zip:
 (Get-Item botany-0.4.0.zip).Length
 ```
 
-`repo_id` is GitHub's number for the repository, which stays the same when the repository is renamed. It is the first `id` at
+`repository_id` is GitHub's number for the repository, which stays the same when the repository is renamed. It is the first `id` at
 `https://api.github.com/repos/<owner>/<repo>`. If it is wrong, the failed check says what it must be.
+
+### Links
+
+`links` is optional, and so is each link in it: `homepage`, `forum` and `bug_tracker`, each an `https://` address. Add
+`homepage` only if the mod has a website of its own, as otherwise the repository is its homepage. TorpediaML does not show
+the links yet.
 
 ### Show that you control the repository
 
@@ -80,8 +90,8 @@ Never replace the zip of a listed version. Its hash no longer matches, and Torpe
 | Change | Merges itself |
 |---|---|
 | Withdraw a version: add `"yanked": true` to it, and players are offered the highest version that is not yanked | yes |
-| Change the name or the description | yes |
-| The repository was renamed or transferred: change its address in `repo` and in every `url` | yes |
+| Change the name, the description or the links | yes |
+| The repository was renamed or transferred: change its address in `repository` and in every `download_url` | yes |
 | Move the mod to a different repository | no |
 | Remove a version or the mod, or undo a yank | no |
 

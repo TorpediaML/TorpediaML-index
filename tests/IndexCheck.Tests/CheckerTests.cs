@@ -55,13 +55,13 @@ public sealed class CheckerTests : IDisposable
     }
 
     [Test]
-    public async Task CheckChanges_names_the_right_repo_id()
+    public async Task CheckChanges_names_the_right_repository_id()
     {
         Write(After, Sample.Path, Sample.Json([Sample.Version("0.1.0")], repoId: 1));
 
         (List<(string Path, string Message)> errors, _, _) = await Changes();
 
-        await Assert.That(errors.Single().Message).StartsWith("repo_id must be 7");
+        await Assert.That(errors.Single().Message).StartsWith("repository_id must be 7");
     }
 
     [Test]

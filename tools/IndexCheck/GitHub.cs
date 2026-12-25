@@ -22,16 +22,16 @@ internal sealed record RepoInfo(string Url, long Id, long OwnerId, bool OwnedByU
     {
         if (repo is null)
         {
-            return [$"{entry.Repo} is not a public repository."];
+            return [$"{entry.Repository} is not a public repository."];
         }
         List<string> errors = [];
-        if (entry.Repo != repo.Url)
+        if (entry.Repository != repo.Url)
         {
-            errors.Add($"repo must be written as GitHub names it now, {repo.Url}, in repo and in every url.");
+            errors.Add($"repository must be written as GitHub names it now, {repo.Url}, there and in every download_url.");
         }
-        if (entry.RepoId != repo.Id)
+        if (entry.RepositoryId != repo.Id)
         {
-            errors.Add($"repo_id must be {repo.Id}, GitHub's number for {repo.Url}.");
+            errors.Add($"repository_id must be {repo.Id}, GitHub's number for {repo.Url}.");
         }
         return errors;
     }

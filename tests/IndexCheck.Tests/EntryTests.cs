@@ -19,9 +19,9 @@ public sealed class EntryTests
     [Arguments("\"name\": \"Botany\", ", "")]
     [Arguments("\"name\": \"Botany\"", "\"name\": \"Botany\", \"name\": \"Other\"")]
     [Arguments("\"name\": \"Botany\"", "\"name\": \"Botany\", \"nmae\": \"Botany\"")]
-    [Arguments("\"repo_id\": 7, ", "")]
-    [Arguments("\"repo\": \"https://github.com/owner/repo\"", "\"repo\": \"https://github.com/owner/repo/\"")]
-    [Arguments("\"repo\": \"https://github.com/owner/repo\"", "\"repo\": \"https://example.com/owner/repo\"")]
+    [Arguments("\"repository_id\": 7, ", "")]
+    [Arguments("\"repository\": \"https://github.com/owner/repo\"", "\"repository\": \"https://github.com/owner/repo/\"")]
+    [Arguments("\"repository\": \"https://github.com/owner/repo\"", "\"repository\": \"https://example.com/owner/repo\"")]
     [Arguments("\"version\": \"0.2.0\"", "\"version\": \"v0.2.0\"")]
     [Arguments("\"version\": \"0.2.0\"", "\"version\": \"0.02.0\"")]
     [Arguments("\"version\": \"0.2.0\"", "\"version\": \"0.2.0-beta\"")]
@@ -44,6 +44,23 @@ public sealed class EntryTests
         Sample.Read(json.Replace(valid, wrong), out List<string> errors);
 
         await Assert.That(errors).IsNotEmpty();
+    }
+
+    [Test]
+    [Arguments("{}", true)]
+    [Arguments("{ \"homepage\": \"https://example.com\" }", true)]
+    [Arguments("{ \"homepage\": \"https://example.com/echo\", \"forum\": \"https://forum.example.com/t?id=1#post-2\", \"bug_tracker\": \"https://github.com/owner/repo/issues\" }", true)]
+    [Arguments("{ \"homepage\": \"http://example.com/\" }", false)]
+    [Arguments("{ \"forum\": \"javascript:alert(1)\" }", false)]
+    [Arguments("{ \"forum\": \"https://github.com@example.com/\" }", false)]
+    [Arguments("{ \"bug_tracker\": \"https://example.com/a b\" }", false)]
+    [Arguments("{ \"bug_tracker\": \"\" }", false)]
+    [Arguments("{ \"bugtracker\": \"https://example.com/\" }", false)]
+    public async Task Read_accepts_only_known_links_to_https_addresses(string links, bool accepted)
+    {
+        Sample.Read(Sample.Json([Sample.Version("0.2.0")]).Replace("\"versions\"", $"\"links\": {links}, \"versions\""), out List<string> errors);
+
+        await Assert.That(errors.Count == 0).IsEqualTo(accepted);
     }
 
     [Test]
