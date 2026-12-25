@@ -39,11 +39,11 @@ internal static partial class Gate
         Change change = Change.Between(before, after);
         holds.AddRange(change.Errors);
         holds.AddRange(change.Holds);
-        RepoInfo? info = await repo(after.Repo);
+        RepoInfo? info = await repo(after.Repository);
         holds.AddRange(RepoInfo.Check(after, info));
         if (info?.ControlledBy(pull.UserId, pull.Login) != true)
         {
-            holds.Add($"{pull.Login} is not shown to control {after.Repo}. Add the topic {RepoInfo.TopicOf(pull.Login)} to that repository, then close and reopen this pull request.");
+            holds.Add($"{pull.Login} is not shown to control {after.Repository}. Add the topic {RepoInfo.TopicOf(pull.Login)} to that repository, then close and reopen this pull request.");
         }
         return holds;
     }

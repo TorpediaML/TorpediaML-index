@@ -7,13 +7,19 @@ namespace IndexCheck;
 /// <summary>
 /// One release of a mod, as listed in its entry.
 /// </summary>
-internal sealed record Listed(string Version, string Url, string Sha256, long Size, bool Yanked = false);
+internal sealed record Listed(string Version, string DownloadUrl, string Sha256, long Size, bool Yanked = false);
+
+/// <summary>
+/// Pages about a mod, for people to open. Nothing is downloaded from them. A mod without a homepage of its own has its
+/// repository as its homepage.
+/// </summary>
+internal sealed record Links(string? Homepage = null, string? Forum = null, string? BugTracker = null);
 
 /// <summary>
 /// A mod's entry, the file mods/&lt;first letter of id&gt;/&lt;id&gt;.json.
 /// </summary>
 internal sealed partial record Entry(
-    int SpecVersion, string Id, string Name, string Description, string Repo, long RepoId, IReadOnlyList<Listed> Versions)
+    int SpecVersion, string Id, string Name, string Description, string Repository, long RepositoryId, IReadOnlyList<Listed> Versions, Links? Links = null)
 {
     // The size limit TorpediaML applies to a mod download.
     public const long MaxZipBytes = 512L * 1024 * 1024;
@@ -79,10 +85,13 @@ internal sealed partial record Entry(
         }
         Text("name", Name, 100);
         Text("description", Description, 500);
-        if (!RepoPattern().IsMatch(Repo))
+        if (!RepositoryPattern().IsMatch(Repository))
         {
-            errors.Add("repo must be exactly https://github.com/<owner>/<repo>.");
+            errors.Add("repository must be exactly https://github.com/<owner>/<repo>.");
         }
+        Link("homepage", Links?.Homepage);
+        Link("forum", Links?.Forum);
+        Link("bug_tracker", Links?.BugTracker);
         if (Versions.Count == 0)
         {
             errors.Add("versions must list at least one version.");
@@ -97,9 +106,9 @@ internal sealed partial record Entry(
             {
                 errors.Add($"Version \"{listed.Version}\" must be MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-preview.N.");
             }
-            if (!listed.Url.StartsWith(Repo, StringComparison.Ordinal) || !DownloadPattern().IsMatch(listed.Url[Repo.Length..]))
+            if (!listed.DownloadUrl.StartsWith(Repository, StringComparison.Ordinal) || !DownloadPattern().IsMatch(listed.DownloadUrl[Repository.Length..]))
             {
-                errors.Add($"The url of {listed.Version} must be {Repo}/releases/download/<tag>/<file>.zip.");
+                errors.Add($"The download_url of {listed.Version} must be {Repository}/releases/download/<tag>/<file>.zip.");
             }
             if (!HashPattern().IsMatch(listed.Sha256))
             {
@@ -118,6 +127,14 @@ internal sealed partial record Entry(
                 errors.Add($"{key} must be 1 to {max} characters on one line.");
             }
         }
+
+        void Link(string key, string? value)
+        {
+            if (value is not null && (value.Length > 500 || !LinkPattern().IsMatch(value)))
+            {
+                errors.Add($"{key} in links must be an https:// address of at most 500 characters.");
+            }
+        }
     }
 
     // The game's own rule for a mod id.
@@ -129,7 +146,12 @@ internal sealed partial record Entry(
     private static partial Regex DevicePattern();
 
     [GeneratedRegex(@"\Ahttps://github\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\.{1,2}\z)[A-Za-z0-9._-]{1,100}\z")]
-    private static partial Regex RepoPattern();
+    private static partial Regex RepositoryPattern();
+
+    // The host ends at the first slash, so an address cannot pose as another site with a user name, as in
+    // https://github.com@example.com.
+    [GeneratedRegex(@"\Ahttps://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:/[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]*)?\z")]
+    private static partial Regex LinkPattern();
 
     // Nine digits keep each number within what TorpediaML reads.
     [GeneratedRegex(@"\A(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})\.(?:0|[1-9][0-9]{0,8})(?:-preview\.(?:0|[1-9][0-9]{0,8}))?\z")]

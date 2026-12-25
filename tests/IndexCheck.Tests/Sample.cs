@@ -20,10 +20,10 @@ internal static class Sample
     public static RepoInfo Info { get; } = new(Repo, 7, 100, true, []);
 
     public static string Version(string version, string repo = Repo, string hash = Hash, string more = "") =>
-        $$"""{ "version": "{{version}}", "url": "{{repo}}/releases/download/{{version}}/mod.zip", "sha256": "{{hash}}", "size": 3{{more}} }""";
+        $$"""{ "version": "{{version}}", "download_url": "{{repo}}/releases/download/{{version}}/mod.zip", "sha256": "{{hash}}", "size": 3{{more}} }""";
 
     public static string Json(string[] versions, string id = "botany", string repo = Repo, long repoId = 7) =>
-        $$"""{ "spec_version": 1, "id": "{{id}}", "name": "Botany", "description": "Plants.", "repo": "{{repo}}", "repo_id": {{repoId}}, "versions": [{{string.Join(", ", versions)}}] }""";
+        $$"""{ "spec_version": 1, "id": "{{id}}", "name": "Botany", "description": "Plants.", "repository": "{{repo}}", "repository_id": {{repoId}}, "versions": [{{string.Join(", ", versions)}}] }""";
 
     public static Entry Entry(string[] versions, string repo = Repo, long repoId = 7) =>
         Read(Json(versions, repo: repo, repoId: repoId), out List<string> errors) is Entry entry && errors.Count == 0

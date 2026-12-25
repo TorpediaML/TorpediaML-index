@@ -117,7 +117,7 @@ internal static partial class ModZip
     private static async Task<string?> Download(Listed listed, string file)
     {
         using HttpClient http = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromMinutes(5) };
-        HttpResponseMessage response = await http.GetAsync(listed.Url, HttpCompletionOption.ResponseHeadersRead);
+        HttpResponseMessage response = await http.GetAsync(listed.DownloadUrl, HttpCompletionOption.ResponseHeadersRead);
         try
         {
             // github.com redirects a release file to its download host, once. TorpediaML follows no other redirect.
@@ -126,7 +126,7 @@ internal static partial class ModZip
                 if (!location.IsAbsoluteUri || location.Scheme != Uri.UriSchemeHttps
                     || !location.Host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase))
                 {
-                    return "The download is redirected. Has the repository been renamed? The url must use its current name.";
+                    return "The download is redirected. Has the repository been renamed? The download_url must use its current name.";
                 }
                 response.Dispose();
                 response = await http.GetAsync(location, HttpCompletionOption.ResponseHeadersRead);

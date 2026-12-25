@@ -52,7 +52,7 @@ internal static class Checker
             {
                 Change change = Change.Between(known ? Read(path, oldFile!, []) : null, entry);
                 found.AddRange(change.Errors);
-                found.AddRange(RepoInfo.Check(entry, await repo(entry.Repo)));
+                found.AddRange(RepoInfo.Check(entry, await repo(entry.Repository)));
                 foreach (string hold in change.Holds)
                 {
                     notice(path, hold);
