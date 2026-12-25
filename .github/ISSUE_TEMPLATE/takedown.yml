@@ -1,0 +1,19 @@
+name: Ask for a mod or version to be taken down
+description: A listed mod is harmful, or was listed without the right to publish it.
+title: "Takedown: <mod id>"
+labels: [takedown]
+body:
+  - type: input
+    id: mod
+    attributes:
+      label: Mod id and version
+      placeholder: botany 0.3.0
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: What is wrong
+      description: For your own work published by someone else, link to the original.
+    validations:
+      required: true

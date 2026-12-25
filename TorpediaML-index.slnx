@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="tests/IndexCheck.Tests/IndexCheck.Tests.csproj" />
+  <Project Path="tools/IndexCheck/IndexCheck.csproj" />
+</Solution>

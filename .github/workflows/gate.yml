@@ -1,0 +1,68 @@
+# Merges a checked pull request that only adds or updates the entry of a mod its author controls. It always runs from main
+# and never checks out the pull request.
+name: Gate
+
+on:
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: gate-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  decide:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      pull: ${{ steps.gate.outputs.pull }}
+      merge: ${{ steps.gate.outputs.merge }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # 6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - id: gate
+        run: dotnet run --project tools/IndexCheck -c Release -- gate "$RUNNER_TEMP/comment.md"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+      - if: steps.gate.outputs.merge == 'false'
+        run: gh pr comment "$PULL" --body-file "$RUNNER_TEMP/comment.md" --edit-last --create-if-none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PULL: ${{ steps.gate.outputs.pull }}
+
+  # The only job that can write to the repository. It runs no code from the repository.
+  merge:
+    needs: decide
+    if: needs.decide.outputs.merge == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # sha makes GitHub refuse the merge when the pull request is no longer at the commit that was checked.
+      - run: gh api -X PUT "repos/$GH_REPO/pulls/$PULL/merge" -f sha="$SHA" -f merge_method=squash
+        env:
+          PULL: ${{ needs.decide.outputs.pull }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+      # A merge made with a workflow's token starts no push workflow, but may start this one.
+      - run: gh workflow run publish.yml --ref main

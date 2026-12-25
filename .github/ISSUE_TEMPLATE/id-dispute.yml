@@ -1,0 +1,26 @@
+name: Dispute a mod id
+description: Someone else has listed a mod with the id of your mod.
+title: "Id dispute: <mod id>"
+labels: [id-dispute]
+body:
+  - type: input
+    id: mod
+    attributes:
+      label: Mod id
+      placeholder: botany
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Your mod's repository
+      placeholder: https://github.com/<owner>/<repo>
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why the id is yours
+      description: Link to a release or post that shows your mod used the id first.
+    validations:
+      required: true

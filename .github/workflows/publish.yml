@@ -1,0 +1,42 @@
+# Publishes the entries to GitHub Pages, where TorpediaML reads them. An invalid index is not published, so the last valid
+# one stays up.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # 6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet run --project tools/IndexCheck -c Release -- all .
+      - run: |
+          mkdir _site
+          echo '<!DOCTYPE html><title>TorpediaML mod index (preview)</title><a href="https://github.com/TorpediaML/TorpediaML-index">TorpediaML mod index</a> (preview, being tested)' > _site/index.html
+          if [ -d mods ]; then cp -r mods _site/; fi
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # 5.0.1
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # 5.0.1
