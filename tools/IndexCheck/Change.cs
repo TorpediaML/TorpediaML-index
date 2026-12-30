@@ -2,7 +2,8 @@ namespace IndexCheck;
 
 /// <summary>
 /// What a pull request does to one entry. <see cref="Errors"/> are never allowed. <see cref="Holds"/> are allowed, but
-/// need a maintainer. <see cref="ToDownload"/> are the versions whose file has not been checked before.
+/// need a maintainer. <see cref="ToDownload"/> are the versions whose file has not been checked against what
+/// is listed.
 /// </summary>
 internal sealed record Change(IReadOnlyList<string> Errors, IReadOnlyList<string> Holds, IReadOnlyList<Listed> ToDownload)
 {
@@ -37,7 +38,8 @@ internal sealed record Change(IReadOnlyList<string> Errors, IReadOnlyList<string
         }
         foreach (Listed listed in after.Versions)
         {
-            if (before?.Versions.Any(old => (old.Version, old.DownloadUrl, old.Sha256, old.Size) == (listed.Version, listed.DownloadUrl, listed.Sha256, listed.Size)) != true)
+            if (before?.Versions.Any(old => (old.Version, old.DownloadUrl, old.Sha256, old.Size) == (listed.Version, listed.DownloadUrl, listed.Sha256, listed.Size)
+                && (old.Requires ?? []).SequenceEqual(listed.Requires ?? [])) != true)
             {
                 download.Add(listed);
             }

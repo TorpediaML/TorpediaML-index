@@ -72,6 +72,24 @@ PowerShell gives the hash, in lowercase, and the size of the zip:
 `homepage` only if the mod has a website of its own, as otherwise the repository is its homepage. TorpediaML does not show
 the links yet.
 
+### Mods that yours requires
+
+If `mod.toml` has a `requires` list, add the same list to the version, so that TorpediaML can find the mods yours needs. If
+they differ, the failed check says what it must be.
+
+```json
+"version": "0.4.0",
+"requires": ["electrical-overhaul >= 0.1.0", "fisheries >= 0.2.0 < 0.3.0"],
+```
+
+- An entry reads `id`, `id >= X.Y.Z`, `id < X.Y.Z` or `id >= X.Y.Z < X.Y.Z`, with exactly these spaces. If it is written
+  differently, the failed check prints it as it must be. In `mod.toml` the spacing is free.
+- A preview counts as the version it leads to, so `0.3.0-preview.1` counts as `0.3.0`.
+- List the required mods first. Each needs a version here that fits and is not yanked, and a release needs a release, not
+  only a preview.
+- A required version can still be yanked later. Players then cannot get it for your mod until a version that fits is listed,
+  or you release one that does not need it.
+
 ### Show that you control the repository
 
 Nothing is needed when the repository is under your own account. For a repository of an organisation or of someone else, add

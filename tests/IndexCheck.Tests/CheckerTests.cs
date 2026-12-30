@@ -55,6 +55,59 @@ public sealed class CheckerTests : IDisposable
     }
 
     [Test]
+    [Arguments("0.2.0", "soil", true)]
+    [Arguments("0.2.0", "soil >= 0.1.0 < 0.1.1", true)]
+    [Arguments("0.2.0", "soil < 0.1.0", false)]
+    [Arguments("0.2.0", "soil >= 0.1.1 < 0.3.0", false)]
+    [Arguments("0.2.0", "soil >= 0.3.0", false)]
+    [Arguments("0.2.0", "soil >= 0.4.0", false)]
+    [Arguments("0.2.0-preview.1", "soil >= 0.3.0", true)]
+    [Arguments("0.2.0", "water", false)]
+    public async Task CheckChanges_wants_a_listed_version_of_every_required_mod(string version, string requires, bool accepted)
+    {
+        string soil = Sample.Json([
+            Sample.Version("0.1.0"), Sample.Version("0.2.0", more: ", \"yanked\": true"), Sample.Version("0.3.0-preview.1")], id: "soil");
+        Write(Before, "mods/s/soil.json", soil);
+        Write(After, "mods/s/soil.json", soil);
+        Write(After, Sample.Path, Sample.Json([Requiring(version, requires)]));
+
+        (List<(string Path, string Message)> errors, _, _) = await Changes();
+
+        await Assert.That(errors.Count == 0).IsEqualTo(accepted);
+    }
+
+    [Test]
+    public async Task A_required_version_can_be_yanked_and_the_mod_that_needs_it_can_still_be_edited()
+    {
+        foreach (string root in new[] { Before, After })
+        {
+            Write(root, "mods/s/soil.json", Sample.Json([Sample.Version("0.1.0")], id: "soil"));
+            Write(root, Sample.Path, Sample.Json([Requiring("0.1.0", "soil >= 0.1.0")]));
+        }
+        Write(After, "mods/s/soil.json", Sample.Json([Sample.Version("0.1.0", more: ", \"yanked\": true")], id: "soil"));
+
+        await Assert.That((await Changes()).Errors).IsEmpty();
+        await Assert.That(Checker.CheckAll(After)).IsEmpty();
+        // The mod can still be edited, such as to list a version that does not need the yanked one.
+        Write(After, Sample.Path, Sample.Json([Requiring("0.1.0", "soil >= 0.1.0"), Sample.Version("0.2.0")]));
+        await Assert.That((await Changes()).Errors).IsEmpty();
+    }
+
+    [Test]
+    public async Task CheckChanges_downloads_a_listed_version_again_when_its_requires_change()
+    {
+        string soil = Sample.Json([Sample.Version("0.1.0")], id: "soil");
+        Write(Before, "mods/s/soil.json", soil);
+        Write(After, "mods/s/soil.json", soil);
+        Write(Before, Sample.Path, Sample.Json([Requiring("0.1.0", "soil"), Requiring("0.2.0", "soil")]));
+        Write(After, Sample.Path, Sample.Json([Requiring("0.1.0", "soil >= 0.1.0"), Requiring("0.2.0", "soil")]));
+
+        await Assert.That((await Changes()).Downloaded).IsEquivalentTo(["0.1.0"]);
+    }
+
+    private static string Requiring(string version, string requires) => Sample.Version(version, more: $", \"requires\": [\"{requires}\"]");
+
+    [Test]
     public async Task CheckChanges_names_the_right_repository_id()
     {
         Write(After, Sample.Path, Sample.Json([Sample.Version("0.1.0")], repoId: 1));

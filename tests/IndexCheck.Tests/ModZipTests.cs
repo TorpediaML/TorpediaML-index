@@ -60,6 +60,47 @@ public sealed class ModZipTests
     [Arguments("[torpediaml]\nid = \"botany\"\nversion = \"0.2.0\"\nindex = true\n", "0.2.0", false)]
     public async Task CheckToml_wants_the_listed_id_and_version_and_the_opt_in(string toml, string version, bool accepted)
     {
-        await Assert.That(ModZip.CheckToml(toml, "botany", version).Count == 0).IsEqualTo(accepted);
+        await Assert.That(ModZip.CheckToml(toml, "botany", version, []).Count == 0).IsEqualTo(accepted);
+    }
+
+    [Test]
+    [Arguments("requires = [\"soil >= 0.1.0\", \"water\"]", true)]
+    [Arguments("requires = ['water', 'soil>=0.1.0',] # ours", true)]
+    [Arguments("requires = [\r\n  # needs [soil], \"not this\"\r\n  \"soil >= 0.1.0\", # yes\r\n  \"water\"\r\n]", true)]
+    [Arguments("\"requires\" = [\"soil >= 0.1.0\", \"water\"]", true)]
+    [Arguments("version_message = \"\"\"\n[not a table]\nrequires = []\n\"\"\"\nrequires = [\"soil >= 0.1.0\", \"water\"]", true)]
+    [Arguments("version_message = '''\n[not a table]\n'''\nrequires = [\"soil >= 0.1.0\", \"water\"]", true)]
+    [Arguments("author = \"a \\\" b\" # not a string: \"\"\"\nrequires = [\"soil >= 0.1.0\", \"water\"]", true)]
+    [Arguments("version_message = \"\"\"\nrequires = [\"soil >= 0.1.0\", \"water\"]\n\"\"\"", false)]
+    [Arguments("", false)]
+    [Arguments("requires = []", false)]
+    [Arguments("requires = [\"soil >= 0.1.0\"]", false)]
+    [Arguments("requires = [\"soil >= 0.2.0\", \"water\"]", false)]
+    [Arguments("requires = [\"soil >= 0.1.0\", \"water\", \"air\"]", false)]
+    [Arguments("requires = [\"soil >= 0.1.0\", \"water\"", false)]
+    [Arguments("[other]\nrequires = [\"soil >= 0.1.0\", \"water\"]", false)]
+    public async Task CheckToml_wants_the_listed_requires(string line, bool accepted)
+    {
+        string toml = "id = \"botany\"\nversion = \"0.2.0\"\n" + line + "\n[torpediaml]\nindex = true\n";
+
+        await Assert.That(ModZip.CheckToml(toml, "botany", "0.2.0", ["soil >= 0.1.0", "water"]).Count == 0).IsEqualTo(accepted);
+    }
+
+    [Test]
+    public async Task CheckToml_names_the_right_requires_when_none_is_listed()
+    {
+        string toml = "requires = [\"soil>=0.1.0<0.2.0\", \"water\"]\n" + Sample.Toml;
+
+        await Assert.That(ModZip.CheckToml(toml, "botany", "0.2.0", []).Single()).Contains("[\"soil >= 0.1.0 < 0.2.0\", \"water\"]");
+    }
+
+    [Test]
+    [Arguments("requires = [\"soil = 0.1.0\"]")]
+    [Arguments("requires = \"soil\"")]
+    [Arguments("requires = [\"\\u0073oil\"]")]
+    [Arguments("\"requ\\u0069res\" = [\"soil\"]")]
+    public async Task CheckToml_refuses_a_requires_it_cannot_read(string line)
+    {
+        await Assert.That(ModZip.CheckToml(line + "\n" + Sample.Toml, "botany", "0.2.0", [])).HasSingleItem();
     }
 }
