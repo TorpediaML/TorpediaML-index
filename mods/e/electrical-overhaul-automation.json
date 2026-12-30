@@ -1,0 +1,17 @@
+{
+  "spec_version": 1,
+  "id": "electrical-overhaul-automation",
+  "name": "Electrical Overhaul - Automation",
+  "description": "The Automation Server, which runs a vessel's generators, pumps, sensors and lights by the rules set in its window.",
+  "repository": "https://github.com/NitroEvil/Torpedia-ElectricalOverhaulAutomation",
+  "repository_id": 1517992589,
+  "versions": [
+    {
+      "version": "0.1.0-preview.1",
+      "requires": ["electrical-overhaul >= 0.1.0"],
+      "download_url": "https://github.com/NitroEvil/Torpedia-ElectricalOverhaulAutomation/releases/download/0.1.0-preview.1/electrical-overhaul-automation-0.1.0-preview.1.zip",
+      "sha256": "aa65c218c68ae152c9b8f73c1acfca2232cb2c6097f3ab1b37dec5b4d447a55f",
+      "size": 73449
+    }
+  ]
+}
