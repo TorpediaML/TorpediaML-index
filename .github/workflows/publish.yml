@@ -34,9 +34,11 @@ jobs:
           dotnet-version: 11.0.x
       - run: dotnet run --project tools/IndexCheck -c Release -- all .
       - run: |
-          mkdir _site
+          mkdir -p mods _site
           echo '<!DOCTYPE html><title>TorpediaML mod index (preview)</title><a href="https://github.com/TorpediaML/TorpediaML-index">TorpediaML mod index</a> (preview, being tested)' > _site/index.html
-          if [ -d mods ]; then cp -r mods _site/; fi
+          cp -r mods _site/
+          # Every entry in one file, so that TorpediaML can read the whole index with one request.
+          find mods -name '*.json' -print0 | sort -z | xargs -0r cat | jq -cs '{mods: .}' > _site/index.json
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # 5.0.1
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # 5.0.1
