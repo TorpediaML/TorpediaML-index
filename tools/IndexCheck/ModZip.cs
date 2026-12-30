@@ -62,7 +62,7 @@ internal static partial class ModZip
         try
         {
             using ZipArchive archive = new(zip, ZipArchiveMode.Read, leaveOpen: true);
-            return Toml(archive) is string toml ? CheckToml(toml, id, listed.Version) : ["mod.toml is larger than 1 MB."];
+            return Toml(archive) is string toml ? CheckToml(toml, id, listed.Version, listed.Requires ?? []) : ["mod.toml is larger than 1 MB."];
         }
         catch (InvalidDataException e)
         {
@@ -72,10 +72,10 @@ internal static partial class ModZip
 
     /// <summary>
     /// Returns what is wrong with <paramref name="toml"/> as the mod.toml of <paramref name="id"/> at
-    /// <paramref name="version"/>. Only what TorpediaML and the index rely on is checked, read line by line as TorpediaML
-    /// reads it.
+    /// <paramref name="version"/>, which is listed with <paramref name="requires"/>. Only what
+    /// TorpediaML and the index rely on is checked, read line by line as TorpediaML reads it.
     /// </summary>
-    internal static List<string> CheckToml(string toml, string id, string version)
+    internal static List<string> CheckToml(string toml, string id, string version, IReadOnlyList<string> requires)
     {
         string table = "";
         Dictionary<string, string> values = [];
@@ -111,7 +111,39 @@ internal static partial class ModZip
         {
             errors.Add("mod.toml must have index = true in its [torpediaml] table.");
         }
+        errors.AddRange(CheckRequires(toml, id, requires));
         return errors;
+    }
+
+    // Compared by what the game reads, so mod.toml may use any order and spacing.
+    private static List<string> CheckRequires(string toml, string id, IReadOnlyList<string> requires)
+    {
+        // Without the text of multi-line strings, in which a line can look like a key or a table.
+        string top = TextPattern().Replace(
+            toml.ReplaceLineEndings("\n"), text => text.Value.StartsWith("\"\"\"") || text.Value.StartsWith("'''") ? "\"\"" : text.Value);
+        if (AnyTablePattern().Match(top) is { Success: true } table)
+        {
+            top = top[..table.Index];
+        }
+        if (EscapedKeyPattern().IsMatch(top))
+        {
+            return ["A key in mod.toml must not hold a backslash."];
+        }
+        Match key = RequiresKeyPattern().Match(top);
+        Match? array = key.Success ? RequiresPattern().Match(top, key.Index) : null;
+        if (array?.Success == false)
+        {
+            return ["requires in mod.toml must be a list of one-line strings without escapes."];
+        }
+        List<string> errors = [];
+        List<Requirement> wanted = Requirement.ReadAll(array?.Groups[1].Captures.Select(text => text.Value[1..^1]) ?? [], id, errors);
+        if (errors.Count > 0)
+        {
+            return errors.ConvertAll(message => "requires in mod.toml: " + message);
+        }
+        return wanted.ToHashSet().SetEquals(Requirement.ReadAll(requires, id, []))
+            ? []
+            : [$"requires must be [{string.Join(", ", wanted.Select(required => $"\"{required}\""))}], as in mod.toml."];
     }
 
     private static async Task<string?> Download(Listed listed, string file)
@@ -231,6 +263,24 @@ internal static partial class ModZip
 
     [GeneratedRegex("""^\s*\[\s*([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\s*\]\s*(?:#.*)?$""")]
     private static partial Regex TablePattern();
+
+    // A comment or a string of any kind, so that quotes inside one do not start another. A missing end is accepted, which
+    // keeps a crafted file from making the match slow.
+    [GeneratedRegex(""""#[^\n]*|"""(?:[^\\]|\\[\s\S])*?(?:"""+|\z)|'''[\s\S]*?(?:'''+|\z)|"(?>(?:[^"\\\n]|\\.)*)"?|'[^'\n]*'?"""")]
+    private static partial Regex TextPattern();
+
+    [GeneratedRegex(@"^[ \t]*\[", RegexOptions.Multiline)]
+    private static partial Regex AnyTablePattern();
+
+    [GeneratedRegex("""^[ \t]*"[^"\\\n]*\\.(?:[^"\\\n]|\\.)*"[ \t]*=""", RegexOptions.Multiline)]
+    private static partial Regex EscapedKeyPattern();
+
+    [GeneratedRegex("""^[ \t]*(?:requires|"requires"|'requires')[ \t]*=""", RegexOptions.Multiline)]
+    private static partial Regex RequiresKeyPattern();
+
+    // The array may span lines and hold comments. The atomic group keeps a crafted file from making the match slow.
+    [GeneratedRegex("""\G[^=]*=\s*\[(?>[\s,]+|#[^\n]*|("[^"\\\n]*"|'[^'\n]*'))*\]""")]
+    private static partial Regex RequiresPattern();
 
     [GeneratedRegex("""^\s*(id|version|mod_version_preview|index)\s*=\s*("[^"\\]*"|'[^']*'|[0-9]+|true|false)\s*(?:#.*)?$""")]
     private static partial Regex KeyPattern();

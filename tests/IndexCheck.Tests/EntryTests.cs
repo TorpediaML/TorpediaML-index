@@ -64,6 +64,43 @@ public sealed class EntryTests
     }
 
     [Test]
+    [Arguments("[]", true)]
+    [Arguments("[\"soil\", \"water >= 0.1.0\", \"air < 1.0.0\", \"sun-light >= 0.1.0 < 0.2.0\"]", true)]
+    [Arguments("[\"soil>=0.1.0<0.2.0\"]", false)]
+    [Arguments("[\" soil\"]", false)]
+    [Arguments("[\"soil \"]", false)]
+    [Arguments("[\"soil  >= 0.1.0\"]", false)]
+    [Arguments("[\"soil >=\\n0.1.0\"]", false)]
+    [Arguments("[\"soil = 0.1.0\"]", false)]
+    [Arguments("[\"soil > 0.1.0\"]", false)]
+    [Arguments("[\"soil <= 0.1.0\"]", false)]
+    [Arguments("[\"soil < 0.2.0 >= 0.1.0\"]", false)]
+    [Arguments("[\"soil >= 0.1\"]", false)]
+    [Arguments("[\"soil >= 0.1.0-preview.1\"]", false)]
+    [Arguments("[\"soil >= 0.01.0\"]", false)]
+    [Arguments("[\"soil >= 0.2.0 < 0.2.0\"]", false)]
+    [Arguments("[\"Soil\"]", false)]
+    [Arguments("[\"\"]", false)]
+    [Arguments("[null]", false)]
+    [Arguments("[\"core >= 1.0.0\"]", false)]
+    [Arguments("[\"botany\"]", false)]
+    [Arguments("[\"soil\", \"soil >= 0.1.0\"]", false)]
+    public async Task Read_accepts_only_requires_the_game_accepts(string requires, bool accepted)
+    {
+        Sample.Read(Sample.Json([Sample.Version("0.2.0", more: $", \"requires\": {requires}")]), out List<string> errors);
+
+        await Assert.That(errors.Count == 0).IsEqualTo(accepted);
+    }
+
+    [Test]
+    public async Task Read_names_the_exact_text_of_a_requires_with_other_spacing()
+    {
+        Sample.Read(Sample.Json([Sample.Version("0.2.0", more: ", \"requires\": [\"soil>=0.1.0<0.2.0\"]")]), out List<string> errors);
+
+        await Assert.That(errors.Single()).Contains("must be written \"soil >= 0.1.0 < 0.2.0\"");
+    }
+
+    [Test]
     public async Task Read_refuses_an_entry_with_no_version_or_one_twice()
     {
         Sample.Read(Sample.Json([]), out List<string> none);

@@ -5,9 +5,9 @@ using System.Text.RegularExpressions;
 namespace IndexCheck;
 
 /// <summary>
-/// One release of a mod, as listed in its entry.
+/// One release of a mod, as listed in its entry. <see cref="Requires"/> holds the mods it needs, as in its mod.toml.
 /// </summary>
-internal sealed record Listed(string Version, string DownloadUrl, string Sha256, long Size, bool Yanked = false);
+internal sealed record Listed(string Version, string DownloadUrl, string Sha256, long Size, bool Yanked = false, IReadOnlyList<string>? Requires = null);
 
 /// <summary>
 /// Pages about a mod, for people to open. Nothing is downloaded from them. A mod without a homepage of its own has its
@@ -60,7 +60,7 @@ internal sealed partial record Entry(
             errors.Add("The file is not a valid entry: " + e.Message);
             return null;
         }
-        if (entry is null || entry.Versions.Any(listed => listed is null))
+        if (entry is null || entry.Versions.Any(listed => listed is null || listed.Requires?.Any(text => text is null) == true))
         {
             errors.Add("The file is not a valid entry: it holds null.");
             return null;
@@ -118,6 +118,16 @@ internal sealed partial record Entry(
             {
                 errors.Add($"The size of {listed.Version} must be the zip's size in bytes, at most {MaxZipBytes}.");
             }
+            List<string> wrong = [];
+            List<Requirement> required = Requirement.ReadAll(listed.Requires ?? [], Id, wrong);
+            // One exact text for each range, so that TorpediaML can pass it to the game's own parser.
+            if (wrong.Count == 0)
+            {
+                wrong.AddRange((listed.Requires ?? []).Zip(required)
+                    .Where(pair => pair.First != pair.Second.ToString())
+                    .Select(pair => $"\"{pair.First}\" must be written \"{pair.Second}\"."));
+            }
+            errors.AddRange(wrong.Select(message => $"requires of {listed.Version}: {message}"));
         }
 
         void Text(string key, string value, int max)

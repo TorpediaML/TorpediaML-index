@@ -50,9 +50,15 @@ internal static class Checker
             Entry? entry = Read(path, file, found);
             if (entry is not null && found.Count == 0)
             {
-                Change change = Change.Between(known ? Read(path, oldFile!, []) : null, entry);
+                Entry? oldEntry = known ? Read(path, oldFile!, []) : null;
+                Change change = Change.Between(oldEntry, entry);
                 found.AddRange(change.Errors);
                 found.AddRange(RepoInfo.Check(entry, await repo(entry.Repository)));
+                // Only for new versions, so that yanking a version others need does not stop changes to those mods.
+                foreach (Listed listed in entry.Versions.Where(listed => !listed.Yanked && oldEntry?.Versions.Any(old => old.Version == listed.Version) != true))
+                {
+                    found.AddRange(Unmet(listed, now));
+                }
                 foreach (string hold in change.Holds)
                 {
                     notice(path, hold);
@@ -66,6 +72,28 @@ internal static class Checker
         }
         return errors;
     }
+
+    // What is missing for a player to get every mod that a version of a valid entry requires. Players without previews are
+    // offered only releases, so a release needs a release.
+    private static IEnumerable<string> Unmet(Listed listed, Dictionary<string, string> files)
+    {
+        foreach (Requirement required in Requirement.ReadAll(listed.Requires ?? [], "", []))
+        {
+            string path = Entry.PathOf(required.Id);
+            List<string> invalid = [];
+            Entry? entry = files.TryGetValue(path, out string? file) ? Read(path, file, invalid) : null;
+            if (entry is null || invalid.Count > 0)
+            {
+                yield return $"{listed.Version}: It requires {required}, and the index has no valid entry of {required.Id}.";
+            }
+            else if (!entry.Versions.Any(other => !other.Yanked && (IsPreview(listed) || !IsPreview(other)) && required.Accepts(other.Version)))
+            {
+                yield return $"{listed.Version}: It requires {required}, and the index lists no {(IsPreview(listed) ? "version" : "release")} of {required.Id} that fits and is not yanked.";
+            }
+        }
+    }
+
+    private static bool IsPreview(Listed listed) => listed.Version.Contains('-');
 
     private static Entry? Read(string path, string file, List<string> errors)
     {
