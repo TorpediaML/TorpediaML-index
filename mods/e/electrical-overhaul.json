@@ -1,0 +1,16 @@
+{
+  "spec_version": 1,
+  "id": "electrical-overhaul",
+  "name": "Electrical Overhaul",
+  "description": "Standby power for idle devices, generators that follow demand and corrected power figures.",
+  "repository": "https://github.com/NitroEvil/Torpedia-ElectricalOverhaul",
+  "repository_id": 1517992232,
+  "versions": [
+    {
+      "version": "0.1.0-preview.1",
+      "download_url": "https://github.com/NitroEvil/Torpedia-ElectricalOverhaul/releases/download/0.1.0-preview.1/electrical-overhaul-0.1.0-preview.1.zip",
+      "sha256": "97ebd66599acc5ea0a415f9c8d90044d54ad95f092969747a5d5cd11f48f1d81",
+      "size": 30920
+    }
+  ]
+}
