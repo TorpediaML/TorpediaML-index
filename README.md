@@ -122,6 +122,9 @@ the older format, and that TorpediaML then skips the mod. A new optional field d
 
 TorpediaML reads the files from `https://torpediaml.github.io/TorpediaML-index/mods/<first letter>/<id>.json`.
 
+`https://torpediaml.github.io/TorpediaML-index/index.json` holds every entry, unchanged, in the list `mods`. It is made when
+the index is published, so never add it to a pull request.
+
 ## Checking locally
 
 With the .NET 11 SDK, `dotnet test` runs the tests of the checker. To check your change against `main` before you open a pull
