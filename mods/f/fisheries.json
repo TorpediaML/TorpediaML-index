@@ -1,0 +1,16 @@
+{
+  "spec_version": 1,
+  "id": "fisheries",
+  "name": "Torpedia Fisheries",
+  "description": "A baited fish trap that hangs under the hull, and a powered tank that breeds the fish it catches.",
+  "repository": "https://github.com/NitroEvil/Torpedia-Fisheries",
+  "repository_id": 1500599379,
+  "versions": [
+    {
+      "version": "0.3.0-preview.2",
+      "download_url": "https://github.com/NitroEvil/Torpedia-Fisheries/releases/download/0.3.0-preview.2/fisheries-0.3.0-preview.2.zip",
+      "sha256": "2d66d7e2fea10502bb3f738f9eb58ca02c3401a0bc3c9f809a0a43fc0d1d27cd",
+      "size": 233790
+    }
+  ]
+}
