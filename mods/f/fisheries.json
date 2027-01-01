@@ -11,6 +11,12 @@
       "download_url": "https://github.com/NitroEvil/Torpedia-Fisheries/releases/download/0.3.0-preview.2/fisheries-0.3.0-preview.2.zip",
       "sha256": "2d66d7e2fea10502bb3f738f9eb58ca02c3401a0bc3c9f809a0a43fc0d1d27cd",
       "size": 233790
+    },
+    {
+      "version": "0.3.0",
+      "download_url": "https://github.com/NitroEvil/Torpedia-Fisheries/releases/download/0.3.0/fisheries-0.3.0.zip",
+      "sha256": "1b0cbe6040f6b826e55af1dba17ddbdebf91b8ad0ed4b9a5b5fae7be0d4a1893",
+      "size": 233695
     }
   ]
 }
